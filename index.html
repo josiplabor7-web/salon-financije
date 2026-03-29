@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beauty Clinic — Financije</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>💅</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: linear-gradient(180deg, #faf8f5 0%, #f5f0ea 100%);
+      color: #333;
+      min-height: 100vh;
+    }
+    .app { max-width: 600px; margin: 0 auto; padding: 16px; }
+
+    /* Header */
+    .header { margin-bottom: 20px; border-bottom: 2px solid #c9a87c; padding-bottom: 16px; }
+    .header h1 { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: #2a2420; font-weight: 600; }
+    .header p { font-size: 12px; color: #a09080; letter-spacing: 1.5px; margin-top: 4px; text-transform: uppercase; font-weight: 500; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+    .tab {
+      flex: 1; padding: 10px 4px; border: 1px solid #e0d8d0; border-radius: 10px;
+      background: #fff; color: #888; cursor: pointer; font-size: 12px; font-weight: 600;
+      font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+    }
+    .tab.active { background: #2a2420; color: #fff; border-color: #2a2420; }
+    .tab:hover:not(.active) { border-color: #c9a87c; }
+
+    /* Cards */
+    .card {
+      background: #fff; border-radius: 14px; padding: 20px; margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.04);
+    }
+    .card h2 {
+      font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600;
+      color: #2a2420; margin-bottom: 16px;
+    }
+
+    /* Form elements */
+    .label {
+      display: block; font-size: 11px; font-weight: 700; color: #999;
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px;
+    }
+    .input {
+      width: 100%; padding: 10px 12px; border: 1px solid #e0d8d0; border-radius: 8px;
+      font-size: 14px; background: #faf8f5; outline: none; font-family: inherit;
+    }
+    .input:focus { border-color: #c9a87c; }
+    .input-wrap { position: relative; }
+    .input-wrap .eur {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      font-size: 15px; color: #aaa; font-weight: 500;
+    }
+    .input-wrap .input { padding-left: 28px; font-weight: 700; font-size: 17px; background: #fff; }
+
+    /* Category grid */
+    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+    .cat-card {
+      padding: 14px; background: #faf8f5; border-radius: 10px; border: 1px solid #eee5dc;
+    }
+    .cat-card .cat-label { font-size: 13px; font-weight: 600; color: #555; margin-bottom: 8px; }
+
+    /* Total bar */
+    .total-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 16px; padding: 14px 18px; background: #2a2420; border-radius: 10px; color: #fff;
+    }
+    .total-bar .total-label { font-size: 13px; }
+    .total-bar .total-value { font-size: 22px; font-weight: 700; font-family: 'Cormorant Garamond', serif; }
+
+    /* Buttons */
+    .btn {
+      width: 100%; padding: 13px; background: #c9a87c; color: #fff; border: none;
+      border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+      margin-top: 14px; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+
+    /* Expense category pills */
+    .pill-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .pill {
+      padding: 7px 12px; border-radius: 20px; border: 1px solid #ddd; background: #fff;
+      color: #666; font-size: 12px; cursor: pointer; font-weight: 500;
+      font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+    }
+    .pill.active { background: #2a2420; color: #fff; border-color: #2a2420; }
+
+    /* List items */
+    .list-item {
+      display: flex; align-items: center; padding: 10px 0;
+      border-bottom: 1px solid #f5f0ea; gap: 8px;
+    }
+    .list-item .info { flex: 1; }
+    .list-item .date { font-size: 13px; color: #999; }
+    .list-item .amount { font-weight: 700; }
+    .list-item .amount.green { color: #2d5016; }
+    .list-item .amount.red { color: #c94c4c; }
+    .list-item .amount.pink { color: #c97ca8; }
+    .list-item .note { display: block; font-size: 12px; color: #bbb; margin-top: 2px; }
+    .del-btn {
+      width: 26px; height: 26px; border: none; background: rgba(201,76,76,.08);
+      color: #c94c4c; border-radius: 6px; cursor: pointer; font-size: 11px;
+      font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+    .section-title {
+      font-size: 12px; font-weight: 700; color: #aaa;
+      text-transform: uppercase; margin-bottom: 10px; margin-top: 28px;
+    }
+
+    /* Dashboard */
+    .month-nav {
+      display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 20px;
+    }
+    .month-nav .arrow {
+      width: 34px; height: 34px; border: 1px solid #e0d8d0; border-radius: 8px;
+      background: #fff; cursor: pointer; font-size: 15px; display: flex;
+      align-items: center; justify-content: center; color: #666;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .month-nav .month-label {
+      font-size: 20px; font-weight: 700; color: #2a2420; min-width: 170px; text-align: center;
+    }
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .summary-card {
+      background: #fff; border-radius: 12px; padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    }
+    .summary-card .s-label {
+      font-size: 11px; font-weight: 700; color: #aaa;
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+    }
+    .summary-card .s-value { font-size: 20px; font-weight: 700; font-family: 'Cormorant Garamond', serif; }
+    .summary-card .s-value.big { font-size: 24px; font-weight: 800; }
+
+    /* Progress bars */
+    .progress-item { margin-bottom: 12px; }
+    .progress-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .progress-header .p-val { font-weight: 600; }
+    .progress-track { height: 8px; background: #f0ebe5; border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #2a2420; color: #fff; padding: 8px 20px; border-radius: 8px;
+      font-size: 14px; z-index: 99; box-shadow: 0 4px 16px rgba(0,0,0,.2);
+      animation: fadeIn 0.3s;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px); } }
+
+    /* Footer */
+    .footer { text-align: center; padding: 24px 0; font-size: 11px; color: #ccc; }
+
+    /* Hidden sections */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .daily-detail {
+      display: flex; align-items: center; padding: 10px 0;
+      border-bottom: 1px solid #f5f0ea; gap: 8px; flex-wrap: wrap;
+    }
+    .daily-detail .dd-date { font-size: 13px; color: #999; width: 80px; }
+    .daily-detail .dd-cats { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+    .daily-detail .dd-tag {
+      font-size: 12px; color: #666; background: #faf8f5;
+      padding: 2px 8px; border-radius: 6px;
+    }
+    .daily-detail .dd-total { font-weight: 700; font-size: 14px; }
+
+    @media (max-width: 400px) {
+      .cat-grid { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .tab { font-size: 11px; padding: 8px 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app"></div>
+
+  <script>
+    // ============ DATA ============
+    const CATS = [
+      { id: "tretmani", label: "Tretmani", icon: "💆", color: "#c9a87c" },
+      { id: "proizvodi", label: "Proizvodi", icon: "🧴", color: "#a8c97c" },
+      { id: "bonusi", label: "Bonusi", icon: "🎁", color: "#7ca8c9" },
+      { id: "laser", label: "Laser", icon: "✨", color: "#c97ca8" },
+    ];
+    const XCATS = [
+      { id: "materijal", label: "Materijal", icon: "📦" },
+      { id: "najam", label: "Najam", icon: "🏠" },
+      { id: "rezije", label: "Režije", icon: "💡" },
+      { id: "marketing", label: "Marketing", icon: "📣" },
+      { id: "ostalo", label: "Ostalo", icon: "📋" },
+    ];
+    const MOFULL = ["Siječanj","Veljača","Ožujak","Travanj","Svibanj","Lipanj","Srpanj","Kolovoz","Rujan","Listopad","Studeni","Prosinac"];
+
+    const eur = (n) => new Intl.NumberFormat("hr-HR", { style: "currency", currency: "EUR" }).format(n);
+    const todayStr = () => new Date().toISOString().split("T")[0];
+    const mkey = (d) => d.substring(0, 7);
+
+    // State
+    let data = { entries: [], expenses: [], salaries: [] };
+    let currentTab = "entry";
+    let selectedMonth = mkey(todayStr());
+    let expCat = "materijal";
+
+    // Load/Save
+    function load() {
+      try {
+        const raw = localStorage.getItem("bc-finance-data");
+        if (raw) data = JSON.parse(raw);
+      } catch(e) {}
+    }
+    function save() {
+      localStorage.setItem("bc-finance-data", JSON.stringify(data));
+    }
+
+    // Toast
+    function showToast(msg) {
+      const t = document.createElement("div");
+      t.className = "toast";
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2000);
+    }
+
+    // ============ RENDER ============
+    function render() {
+      const app = document.getElementById("app");
+
+      // Month entries/expenses/salaries for dashboard
+      const me = data.entries.filter(e => mkey(e.date) === selectedMonth);
+      const mx = data.expenses.filter(e => mkey(e.date) === selectedMonth);
+      const ms = data.salaries.filter(s => s.month === selectedMonth);
+      const tR = me.reduce((s, e) => s + Object.values(e.amounts).reduce((a, b) => a + b, 0), 0);
+      const tX = mx.reduce((s, e) => s + e.amount, 0);
+      const tS = ms.reduce((s, e) => s + e.amount, 0);
+      const bil = tR - tX - tS;
+
+      app.innerHTML = `
+        <!-- Header -->
+        <div class="header">
+          <h1>Beauty Clinic</h1>
+          <p>Financije — ${new Date().getFullYear()}</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab ${currentTab === 'entry' ? 'active' : ''}" onclick="switchTab('entry')">💰 Promet</button>
+          <button class="tab ${currentTab === 'expenses' ? 'active' : ''}" onclick="switchTab('expenses')">📤 Rashodi</button>
+          <button class="tab ${currentTab === 'salaries' ? 'active' : ''}" onclick="switchTab('salaries')">👩‍💼 Plaće</button>
+          <button class="tab ${currentTab === 'dashboard' ? 'active' : ''}" onclick="switchTab('dashboard')">📊 Pregled</button>
+        </div>
+
+        <!-- PROMET -->
+        <div class="view ${currentTab === 'entry' ? 'active' : ''}" id="v-entry">
+          <div class="card">
+            <h2>Dnevni promet</h2>
+            <label class="label">Datum</label>
+            <input type="date" class="input" id="e-date" value="${todayStr()}" />
+            <div class="cat-grid">
+              ${CATS.map(c => `
+                <div class="cat-card">
+                  <div class="cat-label">${c.icon} ${c.label}</div>
+                  <div class="input-wrap">
+                    <span class="eur">€</span>
+                    <input type="number" min="0" step="0.01" placeholder="0" class="input" id="e-${c.id}" />
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+            <label class="label">Napomena</label>
+            <input type="text" class="input" id="e-note" placeholder="Opcionalno..." />
+            <div class="total-bar">
+              <span class="total-label">Ukupno danas</span>
+              <span class="total-value" id="e-total">${eur(0)}</span>
+            </div>
+            <button class="btn" onclick="submitEntry()">Spremi promet</button>
+
+            ${data.entries.length > 0 ? `
+              <div class="section-title">Zadnji unosi</div>
+              ${[...data.entries].reverse().slice(0, 7).map(e => {
+                const total = Object.values(e.amounts).reduce((s, v) => s + v, 0);
+                return `
+                  <div class="list-item">
+                    <div class="info">
+                      <span class="date">${new Date(e.date).toLocaleDateString("hr-HR")}</span>
+                      <span class="amount green"> ${eur(total)}</span>
+                      ${e.note ? `<span class="note">${e.note}</span>` : ""}
+                    </div>
+                    <button class="del-btn" onclick="delItem('entries',${e.id})">✕</button>
+                  </div>
+                `;
+              }).join("")}
+            ` : ""}
+          </div>
+        </div>
+
+        <!-- RASHODI -->
+        <div class="view ${currentTab === 'expenses' ? 'active' : ''}" id="v-expenses">
+          <div class="card">
+            <h2>Unos rashoda</h2>
+            <label class="label">Datum</label>
+            <input type="date" class="input" id="x-date" value="${todayStr()}" />
+            <label class="label" style="margin-top:14px">Kategorija</label>
+            <div class="pill-grid">
+              ${XCATS.map(c => `
+                <button class="pill ${expCat === c.id ? 'active' : ''}" onclick="setExpCat('${c.id}')">${c.icon} ${c.label}</button>
+              `).join("")}
+            </div>
+            <label class="label">Iznos</label>
+            <div class="input-wrap">
+              <span class="eur">€</span>
+              <input type="number" min="0" step="0.01" placeholder="0" class="input" id="x-amount" />
+            </div>
+            <label class="label" style="margin-top:12px">Napomena</label>
+            <input type="text" class="input" id="x-note" placeholder="Opis..." />
+            <button class="btn" onclick="submitExpense()">Spremi rashod</button>
+
+            ${data.expenses.length > 0 ? `
+              <div class="section-title">Zadnji rashodi</div>
+              ${[...data.expenses].reverse().slice(0, 7).map(e => {
+                const c = XCATS.find(x => x.id === e.category);
+                return `
+                  <div class="list-item">
+                    <div class="info">
+                      <span>${c ? c.icon : ""} </span>
+                      <span class="date">${new Date(e.date).toLocaleDateString("hr-HR")}</span>
+                      <span class="amount red"> -${eur(e.amount)}</span>
+                      ${e.note ? `<span class="note">${e.note}</span>` : ""}
+                    </div>
+                    <button class="del-btn" onclick="delItem('expenses',${e.id})">✕</button>
+                  </div>
+                `;
+              }).join("")}
+            ` : ""}
+          </div>
+        </div>
+
+        <!-- PLAĆE -->
+        <div class="view ${currentTab === 'salaries' ? 'active' : ''}" id="v-salaries">
+          <div class="card">
+            <h2>Plaće</h2>
+            <label class="label">Mjesec</label>
+            <input type="month" class="input" id="s-month" value="${mkey(todayStr())}" />
+            <label class="label" style="margin-top:12px">Ime zaposlenika</label>
+            <input type="text" class="input" id="s-name" placeholder="Ana, Marija..." />
+            <label class="label" style="margin-top:12px">Iznos (bruto)</label>
+            <div class="input-wrap">
+              <span class="eur">€</span>
+              <input type="number" min="0" step="0.01" placeholder="0" class="input" id="s-amount" />
+            </div>
+            <button class="btn" onclick="submitSalary()">Spremi plaću</button>
+
+            ${data.salaries.length > 0 ? `
+              <div class="section-title">Unesene plaće</div>
+              ${[...data.salaries].reverse().slice(0, 8).map(s => `
+                <div class="list-item">
+                  <div class="info">
+                    <span class="date">${MOFULL[parseInt(s.month.split("-")[1]) - 1]} ${s.month.split("-")[0]}</span>
+                    <span style="font-weight:600;color:#555;margin:0 6px">${s.name}</span>
+                    <span class="amount pink">${eur(s.amount)}</span>
+                  </div>
+                  <button class="del-btn" onclick="delItem('salaries',${s.id})">✕</button>
+                </div>
+              `).join("")}
+            ` : ""}
+          </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="view ${currentTab === 'dashboard' ? 'active' : ''}" id="v-dashboard">
+          <div class="month-nav">
+            <button class="arrow" onclick="changeMonth(-1)">←</button>
+            <span class="month-label">${MOFULL[parseInt(selectedMonth.split("-")[1]) - 1]} ${selectedMonth.split("-")[0]}</span>
+            <button class="arrow" onclick="changeMonth(1)">→</button>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-card" style="border-left:4px solid #c9a87c">
+              <div class="s-label">Prihodi</div>
+              <div class="s-value" style="color:#2d5016">${eur(tR)}</div>
+            </div>
+            <div class="summary-card" style="border-left:4px solid #c94c4c">
+              <div class="s-label">Rashodi</div>
+              <div class="s-value" style="color:#c94c4c">${eur(tX)}</div>
+            </div>
+            <div class="summary-card" style="border-left:4px solid #c97ca8">
+              <div class="s-label">Plaće</div>
+              <div class="s-value" style="color:#c97ca8">${eur(tS)}</div>
+            </div>
+            <div class="summary-card" style="border-left:4px solid ${bil >= 0 ? '#2d5016' : '#c94c4c'};background:${bil >= 0 ? '#f5fbf0' : '#fdf5f5'}">
+              <div class="s-label">Bilanca</div>
+              <div class="s-value big" style="color:${bil >= 0 ? '#2d5016' : '#c94c4c'}">${eur(bil)}</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Po kategorijama</h2>
+            ${CATS.map(c => {
+              const v = me.reduce((s, e) => s + (e.amounts[c.id] || 0), 0);
+              const pct = tR > 0 ? (v / tR * 100) : 0;
+              return `
+                <div class="progress-item">
+                  <div class="progress-header">
+                    <span>${c.icon} ${c.label}</span>
+                    <span class="p-val">${eur(v)}</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width:${pct}%;background:${c.color}"></div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          ${me.length > 0 ? `
+            <div class="card">
+              <h2>Dnevni detalji</h2>
+              ${[...me].sort((a, b) => a.date.localeCompare(b.date)).map(e => {
+                const t = Object.values(e.amounts).reduce((s, v) => s + v, 0);
+                return `
+                  <div class="daily-detail">
+                    <span class="dd-date">${new Date(e.date).toLocaleDateString("hr-HR", { day: "numeric", month: "short" })}</span>
+                    <div class="dd-cats">
+                      ${CATS.filter(c => e.amounts[c.id] > 0).map(c => `
+                        <span class="dd-tag">${c.icon} ${eur(e.amounts[c.id])}</span>
+                      `).join("")}
+                    </div>
+                    <span class="dd-total">${eur(t)}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="footer">Beauty Clinic by Tamara</div>
+      `;
+
+      // Attach live total calculation
+      if (currentTab === "entry") {
+        CATS.forEach(c => {
+          const el = document.getElementById(`e-${c.id}`);
+          if (el) el.addEventListener("input", updateTotal);
+        });
+      }
+    }
+
+    // ============ ACTIONS ============
+    function switchTab(tab) { currentTab = tab; render(); }
+    function setExpCat(id) { expCat = id; render(); }
+
+    function updateTotal() {
+      let sum = 0;
+      CATS.forEach(c => {
+        const el = document.getElementById(`e-${c.id}`);
+        if (el) sum += parseFloat(el.value) || 0;
+      });
+      const el = document.getElementById("e-total");
+      if (el) el.textContent = eur(sum);
+    }
+
+    function submitEntry() {
+      const date = document.getElementById("e-date").value;
+      const note = document.getElementById("e-note").value;
+      const amounts = {};
+      let ok = false;
+      CATS.forEach(c => {
+        const v = parseFloat(document.getElementById(`e-${c.id}`).value) || 0;
+        amounts[c.id] = v;
+        if (v > 0) ok = true;
+      });
+      if (!ok) return;
+      data.entries.push({ date, amounts, note, id: Date.now() });
+      save();
+      showToast("Promet spremljen ✓");
+      render();
+    }
+
+    function submitExpense() {
+      const date = document.getElementById("x-date").value;
+      const amount = parseFloat(document.getElementById("x-amount").value) || 0;
+      const note = document.getElementById("x-note").value;
+      if (amount <= 0) return;
+      data.expenses.push({ date, category: expCat, amount, note, id: Date.now() });
+      save();
+      showToast("Rashod spremljen ✓");
+      render();
+    }
+
+    function submitSalary() {
+      const month = document.getElementById("s-month").value;
+      const name = document.getElementById("s-name").value.trim();
+      const amount = parseFloat(document.getElementById("s-amount").value) || 0;
+      if (amount <= 0 || !name) return;
+      data.salaries.push({ month, name, amount, id: Date.now() });
+      save();
+      showToast("Plaća spremljena ✓");
+      render();
+    }
+
+    function delItem(type, id) {
+      data[type] = data[type].filter(x => x.id !== id);
+      save();
+      render();
+    }
+
+    function changeMonth(dir) {
+      const [y, m] = selectedMonth.split("-").map(Number);
+      if (dir < 0) {
+        selectedMonth = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
+      } else {
+        selectedMonth = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+      }
+      render();
+    }
+
+    // ============ INIT ============
+    load();
+    render();
+  </script>
+</body>
+</html>
